@@ -6,7 +6,8 @@ import {
   type ClipboardEvent,
   type ReactNode,
 } from 'react'
-import { FileCode2 } from 'lucide-react'
+import { FileCode2, Save } from 'lucide-react'
+import { paneCollapseIconButtonClass } from '../lib/paneCollapseIconButtonClass'
 import YAML from 'yaml'
 
 export interface YamlInputProps {
@@ -18,6 +19,8 @@ export interface YamlInputProps {
   disabled?: boolean
   /** Rendered after the character count on the YAML header row (e.g. collapse control) */
   headerTrailing?: ReactNode
+  /** Opens save flow (e.g. name modal); omit to hide the control */
+  onSaveForLater?: () => void
 }
 
 export function YamlInput({
@@ -28,6 +31,7 @@ export function YamlInput({
   samples,
   disabled,
   headerTrailing,
+  onSaveForLater,
 }: YamlInputProps) {
   const id = useId()
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -84,8 +88,22 @@ export function YamlInput({
         <span className="ml-auto shrink-0 font-mono text-xs text-zinc-500">
           {value.length.toLocaleString()} chars
         </span>
-        {headerTrailing != null ? (
-          <span className="flex shrink-0 items-center">{headerTrailing}</span>
+        {(onSaveForLater != null || headerTrailing != null) ? (
+          <span className="flex shrink-0 items-center gap-1">
+            {onSaveForLater != null ? (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={onSaveForLater}
+                className={paneCollapseIconButtonClass}
+                title="Save for later"
+                aria-label="Save for later"
+              >
+                <Save className="size-3.5" aria-hidden />
+              </button>
+            ) : null}
+            {headerTrailing != null ? headerTrailing : null}
+          </span>
         ) : null}
       </div>
 

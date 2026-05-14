@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
-import { ChevronLeft, ChevronRight, Compass, FileCode2 } from 'lucide-react'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  FileCode2,
+  FolderOpen,
+} from 'lucide-react'
 import { appIconUrl } from './installAppIcons'
 import { inferNodeHint, inferRootBanner } from './lib/ansible-ish-hints'
 import { parseYaml } from './lib/parseYaml'
@@ -8,8 +14,16 @@ import type { PathSegment } from './lib/paths'
 import { normalizeTrailToFilter } from './lib/pathFilter'
 import { paneCollapseIconButtonClass } from './lib/paneCollapseIconButtonClass'
 import { countNodes } from './lib/treeModel'
+import {
+  appendSavedYaml,
+  readLastYaml,
+  readSavedYamls,
+  writeLastYaml,
+} from './lib/yamlStorage'
 import { ColumnExplorer } from './components/ColumnExplorer'
+import { LoadSavedYamlModal } from './components/LoadSavedYamlModal'
 import { NodeDetail } from './components/NodeDetail'
+import { SaveYamlModal } from './components/SaveYamlModal'
 import { TourModal } from './components/TourModal'
 import { YamlInput } from './components/YamlInput'
 import {
@@ -20,6 +34,7 @@ import {
 
 const NODE_WARN_THRESHOLD = 2500
 const DEBOUNCE_MS = 420
+const LAST_YAML_PERSIST_MS = 500
 
 const SAMPLES = [
   { id: 'play', label: 'Sample play', yaml: SAMPLE_PLAY },
@@ -27,8 +42,17 @@ const SAMPLES = [
   { id: 'nested', label: 'Nested API', yaml: SAMPLE_NESTED },
 ]
 
+function getInitialYamlText(): string {
+  const last = readLastYaml()
+  if (last != null) return last
+  return SAMPLE_PLAY
+}
+
 export default function App() {
-  const [yamlText, setYamlText] = useState(SAMPLE_PLAY)
+  const [yamlText, setYamlText] = useState(getInitialYamlText)
+  const [savedSnapshots, setSavedSnapshots] = useState(readSavedYamls)
+  const [saveModalOpen, setSaveModalOpen] = useState(false)
+  const [loadModalOpen, setLoadModalOpen] = useState(false)
   const [parsed, setParsed] = useState<unknown | null>(null)
   const [parseError, setParseError] = useState<string | null>(null)
   const [trail, setTrail] = useState<PathSegment[]>([])
@@ -63,6 +87,34 @@ export default function App() {
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   )
+  const lastYamlPersistTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  )
+
+  useEffect(() => {
+    if (lastYamlPersistTimer.current) clearTimeout(lastYamlPersistTimer.current)
+    lastYamlPersistTimer.current = setTimeout(() => {
+      writeLastYaml(yamlText)
+    }, LAST_YAML_PERSIST_MS)
+    return () => {
+      if (lastYamlPersistTimer.current) clearTimeout(lastYamlPersistTimer.current)
+    }
+  }, [yamlText])
+
+  const yamlTextRef = useRef(yamlText)
+  yamlTextRef.current = yamlText
+
+  useEffect(() => {
+    const flush = () => {
+      writeLastYaml(yamlTextRef.current)
+    }
+    window.addEventListener('pagehide', flush)
+    window.addEventListener('beforeunload', flush)
+    return () => {
+      window.removeEventListener('pagehide', flush)
+      window.removeEventListener('beforeunload', flush)
+    }
+  }, [])
 
   const handleSpotlightPathChange = useCallback((path: PathSegment[]) => {
     setTrail(path)
@@ -130,6 +182,19 @@ export default function App() {
     [runParse],
   )
 
+  const handleNamedSave = useCallback(
+    (name: string) => {
+      const next = appendSavedYaml({
+        name,
+        yaml: yamlText,
+        savedAt: Date.now(),
+      })
+      setSavedSnapshots(next)
+      setSaveModalOpen(false)
+    },
+    [yamlText],
+  )
+
   const banner = parsed ? inferRootBanner(parsed) : null
   const hint = parsed ? inferNodeHint(parsed, trail) : null
   const largeDoc = nodeCount > NODE_WARN_THRESHOLD
@@ -153,15 +218,28 @@ export default function App() {
             </h1>
             </div>
           </div>
-          <button
-            type="button"
-            disabled={parsed === null}
-            onClick={openSpotlight}
-            className="mt-2 inline-flex items-center justify-center gap-2 self-start rounded-lg border border-violet-300 bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-900 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-100 dark:hover:bg-violet-900/40 sm:mt-0"
-          >
-            <Compass className="size-4" aria-hidden />
-            Explore
-          </button>
+          <div className="mt-2 flex flex-wrap items-center gap-2 self-start sm:mt-0 sm:self-end">
+            {savedSnapshots.length > 0 ? (
+              <button
+                type="button"
+                onClick={() => setLoadModalOpen(true)}
+                title="Load saved YAML"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 shadow-sm hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
+              >
+                <FolderOpen className="size-4" aria-hidden />
+                Load
+              </button>
+            ) : null}
+            <button
+              type="button"
+              disabled={parsed === null}
+              onClick={openSpotlight}
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300 bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-900 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-100 dark:hover:bg-violet-900/40"
+            >
+              <Compass className="size-4" aria-hidden />
+              Explore
+            </button>
+          </div>
         </div>
       </header>
 
@@ -198,6 +276,7 @@ export default function App() {
                 onVisualize={() => runParse(yamlText)}
                 onLoadSample={loadSample}
                 samples={SAMPLES}
+                onSaveForLater={() => setSaveModalOpen(true)}
                 headerTrailing={
                   <button
                     type="button"
@@ -318,6 +397,18 @@ export default function App() {
           />
         )}
       </AnimatePresence>
+
+      <SaveYamlModal
+        open={saveModalOpen}
+        onClose={() => setSaveModalOpen(false)}
+        onConfirm={handleNamedSave}
+      />
+      <LoadSavedYamlModal
+        open={loadModalOpen}
+        onClose={() => setLoadModalOpen(false)}
+        entries={savedSnapshots}
+        onLoad={loadSample}
+      />
     </div>
   )
 }
