@@ -3,12 +3,17 @@ import {
   useLayoutEffect,
   useRef,
   useCallback,
+  useMemo,
   type ClipboardEvent,
   type ReactNode,
 } from 'react'
 import { FileCode2, Save } from 'lucide-react'
 import { paneCollapseIconButtonClass } from '../lib/paneCollapseIconButtonClass'
 import YAML from 'yaml'
+import {
+  getYamlSyntaxParts,
+  type YamlHighlightKind,
+} from '../lib/yamlSyntaxHighlight'
 
 export interface YamlInputProps {
   value: string
@@ -23,6 +28,22 @@ export interface YamlInputProps {
   onSaveForLater?: () => void
 }
 
+const HIGHLIGHT_CLASS: Record<YamlHighlightKind, string> = {
+  mapKey: 'text-sky-800 dark:text-sky-300',
+  mapValue: 'text-[#ffe8cc]',
+  comment: 'text-emerald-700 dark:text-emerald-400/90',
+  directive: 'text-violet-700 dark:text-violet-300',
+  anchor: 'text-amber-800 dark:text-amber-400',
+  tag: 'text-sky-800 dark:text-sky-400',
+  alias: 'text-amber-700 dark:text-amber-300',
+  quoted: 'text-[#fccb8f]',
+  blockHeader: 'text-[#87bb62]',
+  docBoundary: 'text-violet-600 font-semibold dark:text-violet-300',
+  punct: 'text-violet-700 dark:text-violet-300',
+  neutral: 'text-[#d1f1bb]',
+  plain: 'text-[#ffe8cc]',
+}
+
 export function YamlInput({
   value,
   onChange,
@@ -35,7 +56,18 @@ export function YamlInput({
 }: YamlInputProps) {
   const id = useId()
   const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const highlightScrollRef = useRef<HTMLDivElement>(null)
   const selectionRestore = useRef<number | null>(null)
+
+  const syntaxParts = useMemo(() => getYamlSyntaxParts(value), [value])
+
+  const syncHighlightScroll = useCallback(() => {
+    const ta = textareaRef.current
+    const backdrop = highlightScrollRef.current
+    if (!ta || !backdrop) return
+    backdrop.scrollTop = ta.scrollTop
+    backdrop.scrollLeft = ta.scrollLeft
+  }, [])
 
   useLayoutEffect(() => {
     if (selectionRestore.current === null) return
@@ -46,6 +78,10 @@ export function YamlInput({
     el.focus()
     el.setSelectionRange(pos, pos)
   }, [value])
+
+  useLayoutEffect(() => {
+    syncHighlightScroll()
+  }, [value, syntaxParts, syncHighlightScroll])
 
   const handlePaste = useCallback(
     (e: ClipboardEvent<HTMLTextAreaElement>) => {
@@ -107,18 +143,38 @@ export function YamlInput({
         ) : null}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-zinc-300 bg-white shadow-inner transition-[box-shadow,border-color] focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:focus-within:border-violet-500">
-        <textarea
-          ref={textareaRef}
-          id={id}
-          value={value}
-          disabled={disabled}
-          onChange={(e) => onChange(e.target.value)}
-          onPaste={handlePaste}
-          spellCheck={false}
-          className="scrollbar-interact box-border h-full min-h-[min(12.5rem,35dvh)] w-full resize-none overflow-y-auto bg-transparent p-3 font-mono text-sm leading-relaxed text-zinc-900 outline-none disabled:opacity-60 dark:text-zinc-100"
-          placeholder="Paste YAML or JSON (JSON is converted to YAML)…"
-        />
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-zinc-300 bg-white shadow-inner transition-[box-shadow,border-color] focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:focus-within:border-violet-500">
+        <div
+          className={`grid min-h-0 flex-1 grid-cols-1 grid-rows-1 [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:min-h-0${disabled ? ' opacity-60' : ''}`}
+        >
+          <div
+            ref={highlightScrollRef}
+            aria-hidden
+            className="pointer-events-none z-0 overflow-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            <pre className="m-0 box-border min-h-[max(100%,min(12.5rem,35dvh))] w-full whitespace-pre-wrap break-words p-3 font-mono text-sm leading-relaxed tab-size-4 text-zinc-900 dark:text-zinc-100">
+              <code>
+                {syntaxParts.map((part, i) => (
+                  <span key={i} className={HIGHLIGHT_CLASS[part.kind]}>
+                    {part.text}
+                  </span>
+                ))}
+              </code>
+            </pre>
+          </div>
+          <textarea
+            ref={textareaRef}
+            id={id}
+            value={value}
+            disabled={disabled}
+            onChange={(e) => onChange(e.target.value)}
+            onPaste={handlePaste}
+            onScroll={syncHighlightScroll}
+            spellCheck={false}
+            className="scrollbar-interact relative z-10 box-border h-full min-h-[max(100%,min(12.5rem,35dvh))] w-full resize-none overflow-y-auto bg-transparent p-3 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words tab-size-4 text-transparent caret-zinc-900 outline-none placeholder:text-zinc-400 selection:bg-violet-300/35 dark:caret-zinc-100 dark:placeholder:text-zinc-500 dark:selection:bg-violet-500/35"
+            placeholder="Paste YAML or JSON (JSON is converted to YAML)…"
+          />
+        </div>
       </div>
 
       <div className="flex shrink-0 flex-wrap items-center gap-2">
