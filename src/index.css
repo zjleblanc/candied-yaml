@@ -64,3 +64,24 @@ body {
   min-height: 100svh;
   flex-direction: column;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes yaml-candy-fall {
+    from {
+      transform: translate3d(-50%, -0.75rem, 0) translateX(var(--drift-start, 0px))
+        rotate(0turn);
+      opacity: 1;
+    }
+    to {
+      transform: translate3d(-50%, calc(100cqh + 0.75rem), 0)
+        translateX(var(--drift-end, 0px)) rotate(var(--spin, 2turn));
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .yaml-candy-particle {
+    display: none;
+  }
+}

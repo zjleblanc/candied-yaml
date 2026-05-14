@@ -51,6 +51,7 @@ function getInitialYamlText(): string {
 
 export default function App() {
   const [yamlText, setYamlText] = useState(getInitialYamlText)
+  const [yamlLoadBurstSignal, setYamlLoadBurstSignal] = useState(0)
   const [savedSnapshots, setSavedSnapshots] = useState(readSavedYamls)
   const [saveModalOpen, setSaveModalOpen] = useState(false)
   const [loadModalOpen, setLoadModalOpen] = useState(false)
@@ -179,6 +180,7 @@ export default function App() {
     (yaml: string) => {
       setYamlText(yaml)
       runParse(yaml)
+      setYamlLoadBurstSignal((n) => n + 1)
     },
     [runParse],
   )
@@ -281,6 +283,7 @@ export default function App() {
                   onVisualize={() => runParse(yamlText)}
                   onLoadSample={loadSample}
                   samples={SAMPLES}
+                  yamlLoadBurstSignal={yamlLoadBurstSignal}
                   onSaveForLater={() => setSaveModalOpen(true)}
                   headerTrailing={
                     <button

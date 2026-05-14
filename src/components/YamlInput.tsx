@@ -1,10 +1,13 @@
 import {
   useId,
+  useEffect,
   useLayoutEffect,
   useRef,
   useCallback,
   useMemo,
+  useState,
   type ClipboardEvent,
+  type CSSProperties,
   type ReactNode,
 } from 'react'
 import { FileCode2, Save } from 'lucide-react'
@@ -26,7 +29,17 @@ export interface YamlInputProps {
   headerTrailing?: ReactNode
   /** Opens save flow (e.g. name modal); omit to hide the control */
   onSaveForLater?: () => void
+  /**
+   * Increment when YAML is loaded from outside the textarea (saved YAML, sample
+   * chips, etc.) to replay the candy burst over the editor.
+   */
+  yamlLoadBurstSignal?: number
 }
+
+const CANDY_EMOJIS = ['🍬', '🍭', '🍫', '🍡', '🍩', '🧁', '🍪'] as const
+
+/** Pastes shorter than this skip the candy effect (avoids noise on tiny clips). */
+const PASTE_CANDY_MIN_CHARS = 48
 
 const HIGHLIGHT_CLASS: Record<YamlHighlightKind, string> = {
   mapKey: 'text-sky-800 dark:text-sky-300',
@@ -53,13 +66,58 @@ export function YamlInput({
   disabled,
   headerTrailing,
   onSaveForLater,
+  yamlLoadBurstSignal,
 }: YamlInputProps) {
   const id = useId()
+  const [candyBurstKey, setCandyBurstKey] = useState(0)
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const highlightScrollRef = useRef<HTMLDivElement>(null)
   const selectionRestore = useRef<number | null>(null)
+  const lastHandledYamlLoadSignal = useRef(0)
 
   const syntaxParts = useMemo(() => getYamlSyntaxParts(value), [value])
+
+  const candyParticles = useMemo(() => {
+    if (candyBurstKey === 0) return []
+    const count = 34
+    return Array.from({ length: count }, (_, i) => {
+      const emoji = CANDY_EMOJIS[i % CANDY_EMOJIS.length]
+      const leftPct = (i * 17 + Math.random() * 28) % 100
+      const delay = Math.random() * 0.42
+      const duration = 1.9 + Math.random() * 1.45
+      const driftStart = (Math.random() - 0.5) * 18
+      const driftEnd = driftStart + (Math.random() - 0.5) * 110
+      const spin = (Math.random() - 0.5) * 5.5
+      const fontRem = 0.95 + Math.random() * 0.55
+      return {
+        id: `${candyBurstKey}-${i}`,
+        emoji,
+        leftPct,
+        delay,
+        duration,
+        driftStart,
+        driftEnd,
+        spin,
+        fontRem,
+      }
+    })
+  }, [candyBurstKey])
+
+  const triggerCandyBurst = useCallback(() => {
+    if (!disabled) setCandyBurstKey((k) => k + 1)
+  }, [disabled])
+
+  useEffect(() => {
+    if (yamlLoadBurstSignal == null) return
+    if (yamlLoadBurstSignal <= lastHandledYamlLoadSignal.current) return
+    lastHandledYamlLoadSignal.current = yamlLoadBurstSignal
+    triggerCandyBurst()
+  }, [yamlLoadBurstSignal, triggerCandyBurst])
+
+  const handleVisualizeClick = useCallback(() => {
+    triggerCandyBurst()
+    onVisualize()
+  }, [triggerCandyBurst, onVisualize])
 
   const syncHighlightScroll = useCallback(() => {
     const ta = textareaRef.current
@@ -92,6 +150,7 @@ export function YamlInput({
       try {
         data = JSON.parse(text) as unknown
       } catch {
+        if (text.length >= PASTE_CANDY_MIN_CHARS) triggerCandyBurst()
         return
       }
 
@@ -106,9 +165,10 @@ export function YamlInput({
       const yamlOut = yamlDoc.endsWith('\n') ? yamlDoc : `${yamlDoc}\n`
       const next = value.slice(0, start) + yamlOut + value.slice(end)
       selectionRestore.current = start + yamlOut.length
+      if (text.length >= PASTE_CANDY_MIN_CHARS) triggerCandyBurst()
       onChange(next)
     },
-    [value, onChange],
+    [value, onChange, triggerCandyBurst],
   )
 
   return (
@@ -143,7 +203,7 @@ export function YamlInput({
         ) : null}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-zinc-300 bg-white shadow-inner transition-[box-shadow,border-color] focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:focus-within:border-amber-500">
+      <div className="relative @container-size flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-zinc-300 bg-white shadow-inner transition-[box-shadow,border-color] focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:focus-within:border-amber-500">
         <div
           className={`grid min-h-0 flex-1 grid-cols-1 grid-rows-1 [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:min-h-0${disabled ? ' opacity-60' : ''}`}
         >
@@ -174,6 +234,34 @@ export function YamlInput({
             className="scrollbar-interact relative z-10 box-border h-full min-h-[max(100%,min(12.5rem,35dvh))] w-full resize-none overflow-y-auto bg-transparent p-3 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words tab-size-4 text-transparent caret-zinc-900 outline-none placeholder:text-zinc-400 selection:bg-amber-300/35 dark:caret-zinc-100 dark:placeholder:text-zinc-500 dark:selection:bg-amber-500/35"
             placeholder="Paste YAML or JSON (JSON is converted to YAML)…"
           />
+          {candyParticles.length > 0 ? (
+            <div
+              className="pointer-events-none z-15 col-start-1 row-start-1 min-h-0 overflow-hidden"
+              aria-hidden
+            >
+              {candyParticles.map((p) => {
+                const style: CSSProperties = {
+                  left: `${p.leftPct}%`,
+                  top: 0,
+                  fontSize: `${p.fontRem}rem`,
+                  lineHeight: 1,
+                  animation: `yaml-candy-fall ${p.duration}s cubic-bezier(0.28, 0.02, 0.62, 1) ${p.delay}s forwards`,
+                  ['--drift-start' as string]: `${p.driftStart}px`,
+                  ['--drift-end' as string]: `${p.driftEnd}px`,
+                  ['--spin' as string]: `${p.spin}turn`,
+                }
+                return (
+                  <span
+                    key={p.id}
+                    className="yaml-candy-particle absolute select-none will-change-transform"
+                    style={style}
+                  >
+                    {p.emoji}
+                  </span>
+                )
+              })}
+            </div>
+          ) : null}
         </div>
       </div>
 
@@ -181,7 +269,7 @@ export function YamlInput({
         <button
           type="button"
           disabled={disabled}
-          onClick={onVisualize}
+          onClick={handleVisualizeClick}
           className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/40"
         >
           Visualize
