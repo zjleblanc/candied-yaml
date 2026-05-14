@@ -3,7 +3,14 @@ import { Check, Copy } from 'lucide-react'
 import type { NodeHint } from '../lib/ansible-ish-hints'
 import { pathToString } from '../lib/paths'
 import type { PathSegment } from '../lib/paths'
-import { getAt, nodeKind, scalarPreview } from '../lib/treeModel'
+import {
+  getAt,
+  isSeqOfMaps,
+  mapEntryPreviewRows,
+  mergedSchemaFromSeqOfMaps,
+  nodeKind,
+  scalarPreview,
+} from '../lib/treeModel'
 
 export interface NodeDetailProps {
   root: unknown
@@ -13,11 +20,20 @@ export interface NodeDetailProps {
   headerTrailing?: ReactNode
 }
 
+const previewListClass =
+  'list-none space-y-1 rounded-md bg-zinc-100 p-2 font-mono text-xs leading-snug text-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
+
 export function NodeDetail({ root, trail, hint, headerTrailing }: NodeDetailProps) {
   const [copied, setCopied] = useState(false)
   const value = getAt(root, trail)
   const kind = nodeKind(value)
   const pathStr = pathToString(trail)
+  const seqItems = kind === 'seq' ? (value as unknown[]) : null
+  const seqSchema =
+    seqItems !== null && isSeqOfMaps(seqItems)
+      ? mergedSchemaFromSeqOfMaps(seqItems, 10)
+      : null
+  const mapPreview = kind === 'map' ? mapEntryPreviewRows(value, 10) : null
 
   const copyPath = useCallback(async () => {
     try {
@@ -84,17 +100,64 @@ export function NodeDetail({ root, trail, hint, headerTrailing }: NodeDetailProp
             {scalarPreview(value, 4000)}
           </pre>
         ) : kind === 'seq' ? (
-          <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
-            Sequence of {(value as unknown[]).length} item(s). Use the columns
-            to open an element.
-          </p>
-        ) : (
-          <p className="mt-2 text-sm text-zinc-700 dark:text-zinc-300">
-            Map with{' '}
-            {Object.keys((value as Record<string, unknown>) ?? {}).length}{' '}
-            key(s). Pick a key in the column to the left.
-          </p>
-        )}
+          <div className="mt-2 space-y-3">
+            <p className="text-sm text-zinc-700 dark:text-zinc-300">
+              Sequence of {(value as unknown[]).length} item(s). Use the columns
+              to open an element.
+            </p>
+            {seqSchema !== null && seqSchema.rows.length > 0 ? (
+              <div>
+                <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  Merged schema (key: type)
+                </p>
+                <ul className={previewListClass}>
+                  {seqSchema.rows.map(({ key, types }) => (
+                    <li key={key}>
+                      <span className="text-emerald-700 dark:text-emerald-400">
+                        {key}
+                      </span>
+                      <span className="text-zinc-400">: </span>
+                      <span>{types}</span>
+                    </li>
+                  ))}
+                </ul>
+                {seqSchema.extraKeyCount > 0 ? (
+                  <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    +{seqSchema.extraKeyCount} more key(s) across items
+                  </p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : mapPreview !== null ? (
+          <div className="mt-2 space-y-2">
+            {mapPreview.rows.length === 0 ? (
+              <p className="text-sm text-zinc-700 dark:text-zinc-300">Empty map.</p>
+            ) : (
+              <>
+                <ul className={previewListClass}>
+                  {mapPreview.rows.map(({ key, preview }) => (
+                    <li key={key} className="break-words">
+                      <span className="text-sky-800 dark:text-sky-300">{key}</span>
+                      <span className="text-zinc-400">: </span>
+                      <span>{preview}</span>
+                    </li>
+                  ))}
+                </ul>
+                {mapPreview.extraKeyCount > 0 ? (
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    +{mapPreview.extraKeyCount} more key(s). Pick a key in the
+                    column to the left.
+                  </p>
+                ) : (
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                    Pick a key in the column to the left.
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+        ) : null}
       </div>
 
       <p className="mt-4 text-[11px] leading-snug text-zinc-400 dark:text-zinc-500">

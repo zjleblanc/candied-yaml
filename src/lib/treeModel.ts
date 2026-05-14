@@ -44,15 +44,6 @@ export function nodeKind(value: unknown): 'map' | 'seq' | 'scalar' | 'null' {
   return 'scalar'
 }
 
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return (
-    value !== null &&
-    typeof value === 'object' &&
-    !Array.isArray(value) &&
-    !(value instanceof Date)
-  )
-}
-
 /** Short type label for nested values (map/seq/scalars). */
 export function shortDataType(value: unknown): string {
   if (value === null) return 'null'
@@ -66,6 +57,89 @@ export function shortDataType(value: unknown): string {
   if (typeof value === 'string') return 'string'
   if (typeof value === 'bigint') return 'bigint'
   return typeof value
+}
+
+export function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return (
+    value !== null &&
+    typeof value === 'object' &&
+    !Array.isArray(value) &&
+    !(value instanceof Date)
+  )
+}
+
+/** Non-empty array whose every element is a plain object map. */
+export function isSeqOfMaps(value: unknown): value is Record<string, unknown>[] {
+  if (!Array.isArray(value) || value.length === 0) return false
+  return value.every(isPlainRecord)
+}
+
+/**
+ * Merged key → type string across a sequence of maps (union of `shortDataType`
+ * when a key appears with different shapes in different items).
+ */
+export function mergedSchemaFromSeqOfMaps(
+  seq: Record<string, unknown>[],
+  maxKeys = 10,
+): { rows: Array<{ key: string; types: string }>; extraKeyCount: number } {
+  const keyToTypes = new Map<string, Set<string>>()
+  for (const obj of seq) {
+    for (const k of Object.keys(obj)) {
+      let set = keyToTypes.get(k)
+      if (!set) {
+        set = new Set()
+        keyToTypes.set(k, set)
+      }
+      set.add(shortDataType(obj[k]))
+    }
+  }
+  const keys = [...keyToTypes.keys()].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true }),
+  )
+  const slice = keys.slice(0, maxKeys)
+  const rows = slice.map((key) => ({
+    key,
+    types: [...(keyToTypes.get(key) ?? new Set())].sort((a, b) =>
+      a.localeCompare(b, undefined, { numeric: true }),
+    ).join('|'),
+  }))
+  return {
+    rows,
+    extraKeyCount: Math.max(0, keys.length - maxKeys),
+  }
+}
+
+/** One-line preview for nested values in the Focus panel. */
+export function focusValuePreview(value: unknown, maxLen = 72): string {
+  const k = nodeKind(value)
+  if (k === 'scalar' || k === 'null') return scalarPreview(value, maxLen)
+  if (k === 'map') {
+    const n = Object.keys(value as Record<string, unknown>).length
+    return `map(${n} keys)`
+  }
+  if (k === 'seq') {
+    return `seq(${(value as unknown[]).length})`
+  }
+  return ''
+}
+
+export function mapEntryPreviewRows(
+  value: unknown,
+  maxKeys = 10,
+  valueMaxLen = 72,
+): { rows: Array<{ key: string; preview: string }>; extraKeyCount: number } {
+  if (!isPlainRecord(value)) return { rows: [], extraKeyCount: 0 }
+  const keys = Object.keys(value).sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true }),
+  )
+  const slice = keys.slice(0, maxKeys)
+  return {
+    rows: slice.map((k) => ({
+      key: k,
+      preview: focusValuePreview(value[k], valueMaxLen),
+    })),
+    extraKeyCount: Math.max(0, keys.length - maxKeys),
+  }
 }
 
 /**
