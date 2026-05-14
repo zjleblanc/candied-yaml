@@ -118,7 +118,7 @@ export function YamlInput({
           htmlFor={id}
           className="flex min-w-0 items-center gap-2 text-sm font-semibold text-zinc-800 dark:text-zinc-100"
         >
-          <FileCode2 className="size-4 shrink-0 text-violet-600 dark:text-violet-400" />
+          <FileCode2 className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <span className="min-w-0">YAML input</span>
         </label>
         <span className="ml-auto shrink-0 font-mono text-xs text-zinc-500">
@@ -143,7 +143,7 @@ export function YamlInput({
         ) : null}
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-zinc-300 bg-white shadow-inner transition-[box-shadow,border-color] focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:focus-within:border-violet-500">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border border-zinc-300 bg-white shadow-inner transition-[box-shadow,border-color] focus-within:border-amber-500 focus-within:ring-2 focus-within:ring-amber-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:focus-within:border-amber-500">
         <div
           className={`grid min-h-0 flex-1 grid-cols-1 grid-rows-1 [&>*]:col-start-1 [&>*]:row-start-1 [&>*]:min-h-0${disabled ? ' opacity-60' : ''}`}
         >
@@ -171,7 +171,7 @@ export function YamlInput({
             onPaste={handlePaste}
             onScroll={syncHighlightScroll}
             spellCheck={false}
-            className="scrollbar-interact relative z-10 box-border h-full min-h-[max(100%,min(12.5rem,35dvh))] w-full resize-none overflow-y-auto bg-transparent p-3 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words tab-size-4 text-transparent caret-zinc-900 outline-none placeholder:text-zinc-400 selection:bg-violet-300/35 dark:caret-zinc-100 dark:placeholder:text-zinc-500 dark:selection:bg-violet-500/35"
+            className="scrollbar-interact relative z-10 box-border h-full min-h-[max(100%,min(12.5rem,35dvh))] w-full resize-none overflow-y-auto bg-transparent p-3 font-mono text-sm leading-relaxed whitespace-pre-wrap break-words tab-size-4 text-transparent caret-zinc-900 outline-none placeholder:text-zinc-400 selection:bg-amber-300/35 dark:caret-zinc-100 dark:placeholder:text-zinc-500 dark:selection:bg-amber-500/35"
             placeholder="Paste YAML or JSON (JSON is converted to YAML)…"
           />
         </div>
@@ -182,7 +182,7 @@ export function YamlInput({
           type="button"
           disabled={disabled}
           onClick={onVisualize}
-          className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
         >
           Visualize
         </button>

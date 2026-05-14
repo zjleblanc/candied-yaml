@@ -83,7 +83,7 @@ export function ColumnExplorer({
           <Filter className="size-3.5 shrink-0 text-zinc-500" aria-hidden />
           <span className="min-w-0 truncate">Path filter & root</span>
           {filterActive && (
-            <span className="shrink-0 rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-800 dark:bg-violet-950/80 dark:text-violet-200">
+            <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 dark:bg-amber-950/80 dark:text-amber-200">
               Filter
             </span>
           )}
@@ -114,7 +114,7 @@ export function ColumnExplorer({
                 onChange={(e) => onPathFilterChange(e.target.value)}
                 spellCheck={false}
                 placeholder="Regex on paths, e.g. tasks|vars"
-                className="min-w-[8rem] flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1 font-mono text-xs text-zinc-900 outline-none ring-violet-500/0 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100"
+                className="min-w-[8rem] flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1 font-mono text-xs text-zinc-900 outline-none ring-amber-500/0 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100"
               />
               {filterActive && (
                 <button
@@ -164,7 +164,7 @@ export function ColumnExplorer({
                   className={[
                     'rounded px-1.5 py-0.5 font-mono hover:bg-zinc-200/80 dark:hover:bg-zinc-800',
                     i === crumbs.length - 1
-                      ? 'font-semibold text-violet-700 dark:text-violet-300'
+                      ? 'font-semibold text-amber-700 dark:text-amber-300'
                       : 'text-zinc-600 dark:text-zinc-400',
                   ].join(' ')}
                 >
@@ -188,7 +188,7 @@ export function ColumnExplorer({
         role="tree"
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className="scrollbar-interact flex min-h-0 flex-1 gap-0 overflow-x-auto overflow-y-hidden outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950"
+        className="scrollbar-interact flex min-h-0 flex-1 gap-0 overflow-x-auto overflow-y-hidden outline-none focus-visible:ring-2 focus-visible:ring-amber-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950"
       >
         {Array.from({ length: colCount }, (_, j) => {
           const parentPath = trail.slice(0, j)

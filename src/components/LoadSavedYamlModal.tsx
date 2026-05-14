@@ -95,7 +95,7 @@ export function LoadSavedYamlModal({
                   onLoad(e.yaml)
                   onClose()
                 }}
-                className="shrink-0 self-start rounded-lg bg-violet-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-violet-500 sm:self-center"
+                className="shrink-0 self-start rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-500 sm:self-center"
               >
                 Load
               </button>

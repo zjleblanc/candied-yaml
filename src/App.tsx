@@ -238,7 +238,7 @@ export default function App() {
               type="button"
               disabled={parsed === null}
               onClick={openSpotlight}
-              className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300 bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-900 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-100 dark:hover:bg-violet-900/40"
+              className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/40"
             >
               <Compass className="size-4" aria-hidden />
               Explore
@@ -266,7 +266,7 @@ export default function App() {
                 aria-expanded={false}
               >
                 <ChevronRight className="size-4 shrink-0" aria-hidden />
-                <FileCode2 className="size-5 text-violet-600 dark:text-violet-400" aria-hidden />
+                <FileCode2 className="size-5 text-amber-600 dark:text-amber-400" aria-hidden />
                 <span className="lg:[writing-mode:vertical-rl] lg:rotate-180 lg:text-[11px] lg:font-semibold lg:uppercase lg:tracking-wide lg:text-zinc-500">
                   YAML
                 </span>
@@ -322,7 +322,7 @@ export default function App() {
           ) : (
             <>
               {banner && (
-                <div className="border-b border-violet-200 bg-violet-50/90 px-3 py-2 text-xs text-violet-950 dark:border-violet-900/40 dark:bg-violet-950/30 dark:text-violet-100">
+                <div className="border-b border-amber-200 bg-amber-50/90 px-3 py-2 text-xs text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
                   {banner}
                 </div>
               )}

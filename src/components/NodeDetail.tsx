@@ -81,11 +81,11 @@ export function NodeDetail({ root, trail, hint, headerTrailing }: NodeDetailProp
       </div>
 
       {hint && (
-        <div className="mt-3 rounded-lg border border-violet-200 bg-violet-50/80 p-3 dark:border-violet-900/50 dark:bg-violet-950/40">
-          <p className="text-xs font-medium text-violet-700 dark:text-violet-300">
+        <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50/80 p-3 dark:border-amber-900/50 dark:bg-amber-950/40">
+          <p className="text-xs font-medium text-amber-700 dark:text-amber-300">
             Hint ({hint.confidence} confidence)
           </p>
-          <p className="mt-1 text-sm text-violet-950 dark:text-violet-100">
+          <p className="mt-1 text-sm text-amber-950 dark:text-amber-100">
             {hint.label}
           </p>
         </div>

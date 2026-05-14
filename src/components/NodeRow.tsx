@@ -30,8 +30,8 @@ const hintStyles: Record<
 > = {
   play: {
     badge:
-      'bg-violet-500/15 text-violet-700 dark:text-violet-300 ring-violet-500/30',
-    icon: 'text-violet-600 dark:text-violet-400',
+      'bg-indigo-500/15 text-indigo-800 dark:text-indigo-200 ring-indigo-500/30',
+    icon: 'text-indigo-600 dark:text-indigo-400',
   },
   tasks: {
     badge:
@@ -79,7 +79,7 @@ const KIND_ICON_CLASS: Record<
   NonNullable<LucideProps['className']>
 > = {
   map: 'text-sky-600 dark:text-sky-400',
-  seq: 'text-amber-600 dark:text-amber-400',
+  seq: 'text-violet-600 dark:text-violet-400',
   scalar: 'text-teal-600 dark:text-teal-400',
   null: 'text-rose-600 dark:text-rose-400',
 }
@@ -123,7 +123,7 @@ export function NodeRow({
       className={[
         'flex w-full min-w-[11rem] max-w-[16rem] flex-col gap-0.5 rounded-lg border px-2.5 py-2 text-left text-sm transition-colors',
         selected
-          ? 'border-violet-500 bg-violet-500/10 ring-1 ring-violet-500/40'
+          ? 'border-amber-500 bg-amber-500/10 ring-1 ring-amber-500/40'
           : 'border-zinc-200/80 bg-white hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900/40 dark:hover:bg-zinc-800/60',
       ].join(' ')}
     >

@@ -86,7 +86,7 @@ export function SaveYamlModal({ open, onClose, onConfirm }: SaveYamlModalProps) 
                 }
               }}
               placeholder="e.g. staging inventory"
-              className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none ring-violet-500/0 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100"
+              className="mt-1 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none ring-amber-500/0 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100"
               autoComplete="off"
             />
           </label>
@@ -104,7 +104,7 @@ export function SaveYamlModal({ open, onClose, onConfirm }: SaveYamlModalProps) 
             type="button"
             disabled={!canSave}
             onClick={() => onConfirm(trimmed)}
-            className="rounded-lg bg-violet-600 px-3 py-2 text-sm font-semibold text-white shadow hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-lg bg-amber-600 px-3 py-2 text-sm font-semibold text-white shadow hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Save
           </button>

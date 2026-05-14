@@ -34,13 +34,13 @@ function valueSpotlight(value: unknown, kind: ReturnType<typeof nodeKind>) {
         initial={{ opacity: 0, y: 12, scale: 0.99 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ type: 'spring', stiffness: 420, damping: 30 }}
-        className="relative overflow-hidden rounded-2xl border border-violet-400/45 bg-gradient-to-br from-violet-500/12 via-white to-amber-400/10 p-6 shadow-inner dark:from-violet-500/18 dark:via-zinc-900 dark:to-amber-500/10"
+        className="relative overflow-hidden rounded-2xl border border-amber-400/45 bg-gradient-to-br from-amber-500/12 via-white to-amber-400/10 p-6 shadow-inner dark:from-amber-500/18 dark:via-zinc-900 dark:to-amber-500/10"
       >
         <div
-          className="pointer-events-none absolute -right-8 -top-8 size-44 rounded-full bg-violet-400/25 blur-3xl dark:bg-violet-500/30"
+          className="pointer-events-none absolute -right-8 -top-8 size-44 rounded-full bg-amber-400/25 blur-3xl dark:bg-amber-500/30"
           aria-hidden
         />
-        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-violet-700 dark:text-violet-300">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-amber-700 dark:text-amber-300">
           Value
         </p>
         <pre
@@ -70,7 +70,7 @@ function valueSpotlight(value: unknown, kind: ReturnType<typeof nodeKind>) {
       layout
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      className="relative max-h-[40vh] overflow-hidden rounded-2xl border border-sky-500/40 bg-gradient-to-br from-sky-500/10 via-white to-violet-400/10 dark:from-sky-500/15 dark:via-zinc-900 dark:to-violet-500/10"
+      className="relative max-h-[40vh] overflow-hidden rounded-2xl border border-sky-500/40 bg-gradient-to-br from-sky-500/10 via-white to-amber-400/10 dark:from-sky-500/15 dark:via-zinc-900 dark:to-amber-500/10"
     >
       <div className="scrollbar-interact max-h-[40vh] overflow-auto p-4">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-800 dark:text-sky-200">
@@ -216,20 +216,20 @@ export function TourModal({
         exit={{ opacity: 0, scale: 0.96, y: 16 }}
         transition={{ type: 'spring', stiffness: 380, damping: 32 }}
         onClick={(e) => e.stopPropagation()}
-        className="relative z-10 flex max-h-[min(92vh,44rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border-2 border-violet-500/50 bg-white shadow-[0_0_0_1px_rgba(139,92,246,0.18),0_28px_90px_-14px_rgba(0,0,0,0.4)] dark:border-violet-400/40 dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgba(167,139,250,0.14),0_28px_90px_-14px_rgba(0,0,0,0.55)]"
+        className="relative z-10 flex max-h-[min(92vh,44rem)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border-2 border-amber-500/50 bg-white shadow-[0_0_0_1px_rgba(245,158,11,0.2),0_28px_90px_-14px_rgba(0,0,0,0.4)] dark:border-amber-400/40 dark:bg-zinc-900 dark:shadow-[0_0_0_1px_rgba(251,191,36,0.16),0_28px_90px_-14px_rgba(0,0,0,0.55)]"
       >
-        <header className="flex items-start gap-3 border-b border-violet-200/80 bg-gradient-to-r from-violet-600/14 via-fuchsia-500/12 to-amber-400/12 px-4 py-3 dark:border-violet-900/50 dark:from-violet-500/22 dark:via-fuchsia-500/18 dark:to-amber-500/12">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-white shadow-lg shadow-violet-600/35">
+        <header className="flex items-start gap-3 border-b border-amber-200/80 bg-gradient-to-r from-amber-600/14 via-orange-500/12 to-amber-400/12 px-4 py-3 dark:border-amber-900/50 dark:from-amber-500/22 dark:via-orange-500/18 dark:to-amber-500/12">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-amber-600 text-white shadow-lg shadow-amber-600/35">
             <Compass className="size-5" aria-hidden />
           </div>
           <div className="min-w-0 flex-1">
             <p
               id={titleId}
-              className="text-sm font-bold tracking-tight text-violet-950 dark:text-violet-100"
+              className="text-sm font-bold tracking-tight text-amber-950 dark:text-amber-100"
             >
               Explore
             </p>
-            <p className="text-[11px] leading-snug text-violet-900/85 dark:text-violet-200/90">
+            <p className="text-[11px] leading-snug text-amber-900/85 dark:text-amber-200/90">
               Browse one depth at a time. Click a key to open it.{' '}
               <kbd className="rounded bg-white/70 px-1 font-mono text-[10px] dark:bg-zinc-800/90">
                 Esc
@@ -244,7 +244,7 @@ export function TourModal({
           <button
             type="button"
             onClick={onClose}
-            className="shrink-0 rounded-lg border border-violet-300/80 bg-white/90 p-2 text-violet-900 hover:bg-white dark:border-violet-700 dark:bg-zinc-800 dark:text-violet-100 dark:hover:bg-zinc-700"
+            className="shrink-0 rounded-lg border border-amber-300/80 bg-white/90 p-2 text-amber-900 hover:bg-white dark:border-amber-700 dark:bg-zinc-800 dark:text-amber-100 dark:hover:bg-zinc-700"
             aria-label="Close spotlight"
           >
             <X className="size-5" />
@@ -259,7 +259,7 @@ export function TourModal({
             <button
               type="button"
               onClick={() => onSpotlightPathChange([])}
-              className={`rounded-md px-2 py-1 font-mono hover:bg-violet-100 dark:hover:bg-violet-950/50 ${spotlightPath.length === 0 ? 'bg-violet-200/80 font-semibold text-violet-950 dark:bg-violet-900/60 dark:text-violet-100' : 'text-zinc-600 dark:text-zinc-400'}`}
+              className={`rounded-md px-2 py-1 font-mono hover:bg-amber-100 dark:hover:bg-amber-950/50 ${spotlightPath.length === 0 ? 'bg-amber-200/80 font-semibold text-amber-950 dark:bg-amber-900/60 dark:text-amber-100' : 'text-zinc-600 dark:text-zinc-400'}`}
             >
               (root)
             </button>
@@ -272,7 +272,7 @@ export function TourModal({
                   <button
                     type="button"
                     onClick={() => onSpotlightPathChange(prefix)}
-                    className={`rounded-md px-2 py-1 font-mono hover:bg-violet-100 dark:hover:bg-violet-950/50 ${i === spotlightPath.length - 1 ? 'bg-violet-200/80 font-semibold text-violet-950 dark:bg-violet-900/60 dark:text-violet-100' : 'text-zinc-600 dark:text-zinc-400'}`}
+                    className={`rounded-md px-2 py-1 font-mono hover:bg-amber-100 dark:hover:bg-amber-950/50 ${i === spotlightPath.length - 1 ? 'bg-amber-200/80 font-semibold text-amber-950 dark:bg-amber-900/60 dark:text-amber-100' : 'text-zinc-600 dark:text-zinc-400'}`}
                   >
                     {label}
                   </button>
@@ -345,7 +345,7 @@ export function TourModal({
                         value={keyFilter}
                         onChange={(e) => setKeyFilter(e.target.value)}
                         placeholder="Type to narrow…"
-                        className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 font-mono text-sm text-zinc-900 outline-none ring-violet-500/0 focus:border-violet-500 focus:ring-2 focus:ring-violet-500/25 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100"
+                        className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 font-mono text-sm text-zinc-900 outline-none ring-amber-500/0 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/25 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100"
                       />
                     </div>
                   )}
@@ -374,10 +374,10 @@ export function TourModal({
                             <button
                               type="button"
                               onClick={() => dive(e.segment)}
-                              className="flex w-full flex-col gap-1 rounded-xl border border-zinc-200/90 bg-zinc-50/90 p-3 text-left transition hover:border-violet-400/60 hover:bg-violet-50/50 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800/50 dark:hover:border-violet-500/40 dark:hover:bg-violet-950/20"
+                              className="flex w-full flex-col gap-1 rounded-xl border border-zinc-200/90 bg-zinc-50/90 p-3 text-left transition hover:border-amber-400/60 hover:bg-amber-50/50 hover:shadow-md dark:border-zinc-700 dark:bg-zinc-800/50 dark:hover:border-amber-500/40 dark:hover:bg-amber-950/20"
                             >
                               <div className="flex items-center gap-2">
-                                <CornerDownRight className="size-4 shrink-0 text-violet-500 dark:text-violet-400" />
+                                <CornerDownRight className="size-4 shrink-0 text-amber-500 dark:text-amber-400" />
                                 <span className="truncate font-mono text-sm font-semibold text-zinc-900 dark:text-zinc-50">
                                   {e.label}
                                 </span>
@@ -389,7 +389,7 @@ export function TourModal({
                                 {preview}
                               </p>
                               {canDive && (
-                                <span className="pl-6 text-[10px] font-medium text-violet-600 dark:text-violet-400">
+                                <span className="pl-6 text-[10px] font-medium text-amber-600 dark:text-amber-400">
                                   Open →
                                 </span>
                               )}
