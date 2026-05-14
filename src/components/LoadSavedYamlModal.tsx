@@ -75,7 +75,7 @@ export function LoadSavedYamlModal({
           </button>
         </header>
 
-        <ul className="min-h-0 flex-1 overflow-y-auto p-2">
+        <ul className="scrollbar-interact min-h-0 flex-1 overflow-y-auto p-2">
           {entries.map((e) => (
             <li
               key={e.id}

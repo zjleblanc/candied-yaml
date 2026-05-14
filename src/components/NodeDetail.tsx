@@ -91,7 +91,7 @@ export function NodeDetail({ root, trail, hint, headerTrailing }: NodeDetailProp
         </div>
       )}
 
-      <div className="mt-4 min-h-0 flex-1 overflow-auto">
+      <div className="scrollbar-interact mt-4 min-h-0 flex-1 overflow-auto">
         <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
           Value
         </p>

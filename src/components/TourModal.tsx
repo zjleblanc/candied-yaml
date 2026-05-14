@@ -72,7 +72,7 @@ function valueSpotlight(value: unknown, kind: ReturnType<typeof nodeKind>) {
       animate={{ opacity: 1, y: 0 }}
       className="relative max-h-[40vh] overflow-hidden rounded-2xl border border-sky-500/40 bg-gradient-to-br from-sky-500/10 via-white to-violet-400/10 dark:from-sky-500/15 dark:via-zinc-900 dark:to-violet-500/10"
     >
-      <div className="max-h-[40vh] overflow-auto p-4">
+      <div className="scrollbar-interact max-h-[40vh] overflow-auto p-4">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-sky-800 dark:text-sky-200">
           {kind === 'seq' ? 'Sequence preview' : 'Object preview'}
         </p>
@@ -251,7 +251,7 @@ export function TourModal({
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">
+        <div className="scrollbar-interact min-h-0 flex-1 overflow-y-auto px-4 py-3">
           <nav
             className="mb-3 flex flex-wrap items-center gap-1 text-xs"
             aria-label="Spotlight path"

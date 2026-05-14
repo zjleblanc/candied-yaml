@@ -188,7 +188,7 @@ export function ColumnExplorer({
         role="tree"
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className="flex min-h-[220px] flex-1 gap-0 overflow-x-auto overflow-y-hidden outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950"
+        className="scrollbar-interact flex min-h-0 flex-1 gap-0 overflow-x-auto overflow-y-hidden outline-none focus-visible:ring-2 focus-visible:ring-violet-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950"
       >
         {Array.from({ length: colCount }, (_, j) => {
           const parentPath = trail.slice(0, j)
@@ -202,12 +202,12 @@ export function ColumnExplorer({
               initial={{ opacity: 0, x: 12 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ type: 'spring', stiffness: 380, damping: 28 }}
-              className="flex w-[13.5rem] shrink-0 flex-col gap-1 border-r border-zinc-200 bg-zinc-50/50 p-2 dark:border-zinc-800 dark:bg-zinc-900/30"
+              className="flex min-h-0 w-[13.5rem] shrink-0 flex-col gap-1 border-r border-zinc-200 bg-zinc-50/50 p-2 dark:border-zinc-800 dark:bg-zinc-900/30"
             >
-              <p className="px-1 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-400">
+              <p className="shrink-0 px-1 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-400">
                 {j === 0 ? 'Document' : `Depth ${j}`}
               </p>
-              <div className="flex flex-col gap-1 overflow-y-auto">
+              <div className="scrollbar-interact flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
                 {entries.length === 0 ? (
                   <p className="px-1 text-xs text-zinc-500">No children</p>
                 ) : (

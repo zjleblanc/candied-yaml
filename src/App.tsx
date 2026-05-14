@@ -327,7 +327,7 @@ export default function App() {
                 </div>
               )}
               <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-                <div className="min-h-[280px] min-w-0 flex-1 lg:min-h-[360px]">
+                <div className="flex min-h-0 min-w-0 flex-1 flex-col">
                   <ColumnExplorer
                     root={parsed}
                     trail={trail}

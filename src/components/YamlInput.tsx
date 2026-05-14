@@ -116,7 +116,7 @@ export function YamlInput({
           onChange={(e) => onChange(e.target.value)}
           onPaste={handlePaste}
           spellCheck={false}
-          className="box-border h-full min-h-[min(12.5rem,35dvh)] w-full resize-none overflow-y-auto bg-transparent p-3 font-mono text-sm leading-relaxed text-zinc-900 outline-none disabled:opacity-60 dark:text-zinc-100"
+          className="scrollbar-interact box-border h-full min-h-[min(12.5rem,35dvh)] w-full resize-none overflow-y-auto bg-transparent p-3 font-mono text-sm leading-relaxed text-zinc-900 outline-none disabled:opacity-60 dark:text-zinc-100"
           placeholder="Paste YAML or JSON (JSON is converted to YAML)…"
         />
       </div>
