@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence } from 'motion/react'
-import { Compass } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Compass, FileCode2 } from 'lucide-react'
 import { appIconUrl } from './installAppIcons'
 import { inferNodeHint, inferRootBanner } from './lib/ansible-ish-hints'
 import { parseYaml } from './lib/parseYaml'
 import type { PathSegment } from './lib/paths'
 import { normalizeTrailToFilter } from './lib/pathFilter'
+import { paneCollapseIconButtonClass } from './lib/paneCollapseIconButtonClass'
 import { countNodes } from './lib/treeModel'
 import { ColumnExplorer } from './components/ColumnExplorer'
 import { NodeDetail } from './components/NodeDetail'
@@ -33,6 +34,8 @@ export default function App() {
   const [trail, setTrail] = useState<PathSegment[]>([])
   const [nodeCount, setNodeCount] = useState(0)
   const [tourOpen, setTourOpen] = useState(false)
+  const [yamlPaneCollapsed, setYamlPaneCollapsed] = useState(false)
+  const [focusPaneCollapsed, setFocusPaneCollapsed] = useState(false)
   const [pathFilterPattern, setPathFilterPattern] = useState('')
   const pathFilterCompiled = useMemo(() => {
     const t = pathFilterPattern.trim()
@@ -163,31 +166,70 @@ export default function App() {
       </header>
 
       <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-0">
-        <section className="flex min-h-[320px] min-w-0 flex-1 flex-col rounded-xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40 lg:rounded-r-none lg:border-r-0">
-          <YamlInput
-            value={yamlText}
-            onChange={setYamlText}
-            onVisualize={() => runParse(yamlText)}
-            onLoadSample={loadSample}
-            samples={SAMPLES}
-          />
-          {parseError && (
-            <div
-              className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-100"
-              role="alert"
-            >
-              {parseError}
+        <section
+          className={[
+            'relative flex min-w-0 flex-col rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40 lg:rounded-r-none lg:border-r-0',
+            yamlPaneCollapsed
+              ? 'min-h-0 shrink-0 p-1 lg:w-12 lg:min-h-[min(100%,28rem)] lg:self-stretch lg:p-1'
+              : 'min-h-[320px] flex-1 p-4',
+          ].join(' ')}
+        >
+          {yamlPaneCollapsed ? (
+            <div className="flex min-h-0 flex-1 flex-col lg:items-center lg:py-2">
+              <button
+                type="button"
+                onClick={() => setYamlPaneCollapsed(false)}
+                className="flex w-full flex-1 items-center justify-center gap-2 rounded-lg border border-zinc-200 bg-zinc-50 px-2 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800 lg:flex-col lg:gap-3 lg:px-1 lg:py-4"
+                title="Expand YAML input"
+                aria-expanded={false}
+              >
+                <ChevronRight className="size-4 shrink-0" aria-hidden />
+                <FileCode2 className="size-5 text-violet-600 dark:text-violet-400" aria-hidden />
+                <span className="lg:[writing-mode:vertical-rl] lg:rotate-180 lg:text-[11px] lg:font-semibold lg:uppercase lg:tracking-wide lg:text-zinc-500">
+                  YAML
+                </span>
+              </button>
             </div>
-          )}
-          {largeDoc && parsed !== null && (
-            <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
-              Large tree (~{nodeCount.toLocaleString()} nodes). Navigation may
-              feel heavy; consider trimming for smoother demos.
-            </p>
+          ) : (
+            <>
+              <YamlInput
+                value={yamlText}
+                onChange={setYamlText}
+                onVisualize={() => runParse(yamlText)}
+                onLoadSample={loadSample}
+                samples={SAMPLES}
+                headerTrailing={
+                  <button
+                    type="button"
+                    onClick={() => setYamlPaneCollapsed(true)}
+                    className={paneCollapseIconButtonClass}
+                    title="Collapse YAML input"
+                    aria-label="Collapse YAML input"
+                    aria-expanded={true}
+                  >
+                    <ChevronLeft className="size-3.5" aria-hidden />
+                  </button>
+                }
+              />
+              {parseError && (
+                <div
+                  className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-100"
+                  role="alert"
+                >
+                  {parseError}
+                </div>
+              )}
+              {largeDoc && parsed !== null && (
+                <p className="mt-3 rounded-md border border-amber-200 bg-amber-50 px-2 py-1.5 text-xs text-amber-950 dark:border-amber-900/40 dark:bg-amber-950/30 dark:text-amber-100">
+                  Large tree (~{nodeCount.toLocaleString()} nodes). Navigation may
+                  feel heavy; consider trimming for smoother demos.
+                </p>
+              )}
+            </>
           )}
         </section>
 
-        <section className="flex min-h-[420px] min-w-0 flex-[1.4] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40 lg:rounded-l-none">
+        <section className="relative flex min-h-[420px] min-w-0 flex-[1.4] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40 lg:rounded-l-none">
           {parsed === null ? (
             <div className="flex flex-1 items-center justify-center p-6 text-sm text-zinc-500">
               Fix YAML errors or paste valid YAML to explore.
@@ -211,8 +253,48 @@ export default function App() {
                     onPathFilterChange={setPathFilterPattern}
                   />
                 </div>
-                <div className="min-h-[200px] w-full shrink-0 lg:w-[min(100%,20rem)]">
-                  <NodeDetail root={parsed} trail={trail} hint={hint} />
+                <div
+                  className={[
+                    'flex min-h-[200px] shrink-0 flex-col border-t border-zinc-200 dark:border-zinc-800 lg:min-h-0 lg:border-t-0 lg:border-l',
+                    focusPaneCollapsed
+                      ? 'w-full lg:w-12 lg:self-stretch'
+                      : 'w-full lg:w-[min(100%,20rem)]',
+                  ].join(' ')}
+                >
+                  {focusPaneCollapsed ? (
+                    <button
+                      type="button"
+                      onClick={() => setFocusPaneCollapsed(false)}
+                      className="flex w-full flex-1 items-center justify-center gap-2 rounded-none bg-zinc-50/80 px-2 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:bg-zinc-950/50 dark:text-zinc-200 dark:hover:bg-zinc-900 lg:min-h-0 lg:flex-col lg:gap-3 lg:py-4"
+                      title="Expand Focus panel"
+                      aria-expanded={false}
+                    >
+                      <ChevronLeft className="size-4 shrink-0 lg:rotate-180" aria-hidden />
+                      <span className="lg:[writing-mode:vertical-rl] lg:text-[11px] lg:font-semibold lg:uppercase lg:tracking-wide lg:text-zinc-500">
+                        Focus
+                      </span>
+                    </button>
+                  ) : (
+                    <div className="flex min-h-0 flex-1 flex-col">
+                      <NodeDetail
+                        root={parsed}
+                        trail={trail}
+                        hint={hint}
+                        headerTrailing={
+                          <button
+                            type="button"
+                            onClick={() => setFocusPaneCollapsed(true)}
+                            className={paneCollapseIconButtonClass}
+                            title="Collapse Focus panel"
+                            aria-label="Collapse Focus panel"
+                            aria-expanded={true}
+                          >
+                            <ChevronRight className="size-3.5" aria-hidden />
+                          </button>
+                        }
+                      />
+                    </div>
+                  )}
                 </div>
               </div>
             </>

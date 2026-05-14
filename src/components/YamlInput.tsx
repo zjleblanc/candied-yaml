@@ -4,6 +4,7 @@ import {
   useRef,
   useCallback,
   type ClipboardEvent,
+  type ReactNode,
 } from 'react'
 import { FileCode2 } from 'lucide-react'
 import YAML from 'yaml'
@@ -15,6 +16,8 @@ export interface YamlInputProps {
   onLoadSample: (yaml: string) => void
   samples: { id: string; label: string; yaml: string }[]
   disabled?: boolean
+  /** Rendered after the character count on the YAML header row (e.g. collapse control) */
+  headerTrailing?: ReactNode
 }
 
 export function YamlInput({
@@ -24,6 +27,7 @@ export function YamlInput({
   onLoadSample,
   samples,
   disabled,
+  headerTrailing,
 }: YamlInputProps) {
   const id = useId()
   const textareaRef = useRef<HTMLTextAreaElement>(null)
@@ -69,17 +73,20 @@ export function YamlInput({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
         <label
           htmlFor={id}
-          className="flex items-center gap-2 text-sm font-semibold text-zinc-800 dark:text-zinc-100"
+          className="flex min-w-0 items-center gap-2 text-sm font-semibold text-zinc-800 dark:text-zinc-100"
         >
-          <FileCode2 className="size-4 text-violet-600 dark:text-violet-400" />
-          YAML input
+          <FileCode2 className="size-4 shrink-0 text-violet-600 dark:text-violet-400" />
+          <span className="min-w-0">YAML input</span>
         </label>
-        <span className="ml-auto font-mono text-xs text-zinc-500">
+        <span className="ml-auto shrink-0 font-mono text-xs text-zinc-500">
           {value.length.toLocaleString()} chars
         </span>
+        {headerTrailing != null ? (
+          <span className="flex shrink-0 items-center">{headerTrailing}</span>
+        ) : null}
       </div>
 
       <textarea

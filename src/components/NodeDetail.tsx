@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { Check, Copy } from 'lucide-react'
 import type { NodeHint } from '../lib/ansible-ish-hints'
 import { pathToString } from '../lib/paths'
@@ -9,9 +9,11 @@ export interface NodeDetailProps {
   root: unknown
   trail: PathSegment[]
   hint: NodeHint | null
+  /** Same row as the Focus heading (e.g. collapse control) */
+  headerTrailing?: ReactNode
 }
 
-export function NodeDetail({ root, trail, hint }: NodeDetailProps) {
+export function NodeDetail({ root, trail, hint, headerTrailing }: NodeDetailProps) {
   const [copied, setCopied] = useState(false)
   const value = getAt(root, trail)
   const kind = nodeKind(value)
@@ -29,9 +31,14 @@ export function NodeDetail({ root, trail, hint }: NodeDetailProps) {
 
   return (
     <aside className="flex h-full min-h-0 flex-col border-t border-zinc-200 bg-zinc-50/80 p-4 dark:border-zinc-800 dark:bg-zinc-950/50 lg:border-l lg:border-t-0">
-      <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-        Focus
-      </h2>
+      <div className="flex min-w-0 items-center gap-2">
+        <h2 className="min-w-0 flex-1 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+          Focus
+        </h2>
+        {headerTrailing != null ? (
+          <span className="flex shrink-0 items-center">{headerTrailing}</span>
+        ) : null}
+      </div>
       <p className="mt-1 break-all font-mono text-sm text-zinc-900 dark:text-zinc-100">
         {pathStr}
       </p>

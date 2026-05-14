@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useRef, type KeyboardEvent } from 'react'
-import { ChevronRight, Filter, Home, X } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { ChevronDown, ChevronRight, ChevronUp, Filter, Home, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { inferNodeHint } from '../lib/ansible-ish-hints'
 import { navigateTrail } from '../lib/navigation'
 import { pathSegmentsEqual } from '../lib/paths'
 import type { PathSegment } from '../lib/paths'
 import { visibleListChildren } from '../lib/pathFilter'
+import { paneCollapseIconButtonClass } from '../lib/paneCollapseIconButtonClass'
 import { getAt } from '../lib/treeModel'
 import { NodeRow } from './NodeRow'
 
@@ -29,6 +30,7 @@ export function ColumnExplorer({
   onPathFilterChange,
 }: ColumnExplorerProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const [pathHeaderCollapsed, setPathHeaderCollapsed] = useState(false)
   const colCount = Math.max(1, trail.length + 1)
 
   useEffect(() => {
@@ -65,80 +67,121 @@ export function ColumnExplorer({
     })
   }
 
+  const filterActive = pathFilterPattern.trim() !== ''
+
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-      <div className="border-b border-zinc-200 px-2 py-2 dark:border-zinc-800">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <label
-            htmlFor="path-filter-input"
-            className="flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
-          >
-            <Filter className="size-3.5" aria-hidden />
-            Path filter
-          </label>
-          <input
-            id="path-filter-input"
-            type="text"
-            value={pathFilterPattern}
-            onChange={(e) => onPathFilterChange(e.target.value)}
-            spellCheck={false}
-            placeholder="Regex on paths, e.g. tasks|vars"
-            className="min-w-[8rem] flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1 font-mono text-xs text-zinc-900 outline-none ring-violet-500/0 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100"
-          />
-          {pathFilterPattern.trim() !== '' && (
-            <button
-              type="button"
-              onClick={() => onPathFilterChange('')}
-              className="rounded-md border border-zinc-300 p-1 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800"
-              title="Clear filter"
-            >
-              <X className="size-3.5" aria-hidden />
-            </button>
+      {pathHeaderCollapsed ? (
+        <button
+          type="button"
+          onClick={() => setPathHeaderCollapsed(false)}
+          className="flex w-full shrink-0 items-center gap-2 border-b border-zinc-200 bg-zinc-50/80 px-2 py-1.5 text-left text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:bg-zinc-900/40 dark:text-zinc-200 dark:hover:bg-zinc-800"
+          title="Expand path filter and root breadcrumb"
+          aria-expanded={false}
+        >
+          <ChevronDown className="size-4 shrink-0 text-zinc-500" aria-hidden />
+          <Filter className="size-3.5 shrink-0 text-zinc-500" aria-hidden />
+          <span className="min-w-0 truncate">Path filter & root</span>
+          {filterActive && (
+            <span className="shrink-0 rounded bg-violet-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-800 dark:bg-violet-950/80 dark:text-violet-200">
+              Filter
+            </span>
           )}
-        </div>
-        {pathFilterError && (
-          <p
-            className="mt-1 text-[11px] text-rose-600 dark:text-rose-400"
-            role="alert"
-          >
-            Invalid regex — filter disabled until fixed: {pathFilterError}
-          </p>
-        )}
-      </div>
-      <nav
-        className="flex flex-wrap items-center gap-1 border-b border-zinc-200 px-2 py-2 text-xs dark:border-zinc-800"
-        aria-label="Breadcrumb"
-      >
-        {crumbs.map((c, i) => (
-          <span key={c.path.join('/') || 'root'} className="flex items-center gap-1">
-            {i > 0 && (
-              <ChevronRight
-                className="size-3.5 shrink-0 text-zinc-400"
-                aria-hidden
-              />
-            )}
-            <button
-              type="button"
-              onClick={() => onTrailChange(c.path)}
-              className={[
-                'rounded px-1.5 py-0.5 font-mono hover:bg-zinc-200/80 dark:hover:bg-zinc-800',
-                i === crumbs.length - 1
-                  ? 'font-semibold text-violet-700 dark:text-violet-300'
-                  : 'text-zinc-600 dark:text-zinc-400',
-              ].join(' ')}
+          {pathFilterError && (
+            <span
+              className="shrink-0 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-semibold text-rose-800 dark:bg-rose-950/60 dark:text-rose-200"
+              title={pathFilterError}
             >
-              {i === 0 ? (
-                <span className="inline-flex items-center gap-1">
-                  <Home className="size-3.5" aria-hidden />
-                  root
-                </span>
-              ) : (
-                c.label
+              Regex error
+            </span>
+          )}
+        </button>
+      ) : (
+        <>
+          <div className="border-b border-zinc-200 px-2 py-2 dark:border-zinc-800">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <label
+                htmlFor="path-filter-input"
+                className="flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
+              >
+                <Filter className="size-3.5" aria-hidden />
+                Path filter
+              </label>
+              <input
+                id="path-filter-input"
+                type="text"
+                value={pathFilterPattern}
+                onChange={(e) => onPathFilterChange(e.target.value)}
+                spellCheck={false}
+                placeholder="Regex on paths, e.g. tasks|vars"
+                className="min-w-[8rem] flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1 font-mono text-xs text-zinc-900 outline-none ring-violet-500/0 focus:border-violet-500 focus:ring-1 focus:ring-violet-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100"
+              />
+              {filterActive && (
+                <button
+                  type="button"
+                  onClick={() => onPathFilterChange('')}
+                  className="rounded-md border border-zinc-300 p-1 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                  title="Clear filter"
+                >
+                  <X className="size-3.5" aria-hidden />
+                </button>
               )}
-            </button>
-          </span>
-        ))}
-      </nav>
+              <button
+                type="button"
+                onClick={() => setPathHeaderCollapsed(true)}
+                className={`ml-auto ${paneCollapseIconButtonClass}`}
+                title="Collapse path filter and breadcrumb"
+                aria-label="Collapse path filter and breadcrumb"
+                aria-expanded={true}
+              >
+                <ChevronUp className="size-3.5" aria-hidden />
+              </button>
+            </div>
+            {pathFilterError && (
+              <p
+                className="mt-1 text-[11px] text-rose-600 dark:text-rose-400"
+                role="alert"
+              >
+                Invalid regex — filter disabled until fixed: {pathFilterError}
+              </p>
+            )}
+          </div>
+          <nav
+            className="flex flex-wrap items-center gap-1 border-b border-zinc-200 px-2 py-2 text-xs dark:border-zinc-800"
+            aria-label="Breadcrumb"
+          >
+            {crumbs.map((c, i) => (
+              <span key={c.path.join('/') || 'root'} className="flex items-center gap-1">
+                {i > 0 && (
+                  <ChevronRight
+                    className="size-3.5 shrink-0 text-zinc-400"
+                    aria-hidden
+                  />
+                )}
+                <button
+                  type="button"
+                  onClick={() => onTrailChange(c.path)}
+                  className={[
+                    'rounded px-1.5 py-0.5 font-mono hover:bg-zinc-200/80 dark:hover:bg-zinc-800',
+                    i === crumbs.length - 1
+                      ? 'font-semibold text-violet-700 dark:text-violet-300'
+                      : 'text-zinc-600 dark:text-zinc-400',
+                  ].join(' ')}
+                >
+                  {i === 0 ? (
+                    <span className="inline-flex items-center gap-1">
+                      <Home className="size-3.5" aria-hidden />
+                      root
+                    </span>
+                  ) : (
+                    c.label
+                  )}
+                </button>
+              </span>
+            ))}
+          </nav>
+        </>
+      )}
 
       <div
         ref={scrollRef}
