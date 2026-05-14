@@ -1,6 +1,13 @@
-# Candied YAML
+<p align="center">
+  <img src="src/assets/candied_yaml.png" alt="" width="88" style="vertical-align: middle; margin-right: 14px;" />
+  <img src="src/assets/candied_yaml_text.png" alt="Candied YAML" width="420" style="vertical-align: middle;" />
+</p>
 
 Interactive, browser-only explorer for YAML structures—built for demos (for example Ansible plays and inventories). Paste YAML, move through the tree with Miller columns, and see gentle structure-based hints. No data leaves your machine.
+
+<p align="center">
+  <img src=".attachments/site_landing.png" alt="Candied YAML interface: YAML input, path filter, and focus panels" width="920" />
+</p>
 
 ## Prerequisites
 
