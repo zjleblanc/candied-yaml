@@ -8,6 +8,7 @@ import {
   FolderOpen,
 } from 'lucide-react'
 import candiedYamlTextUrl from './assets/candied_yaml_text.png'
+import candiedYamSpriteUrl from './assets/sprite.png'
 import { appIconUrl } from './installAppIcons'
 import { inferNodeHint, inferRootBanner } from './lib/ansible-ish-hints'
 import { parseYaml } from './lib/parseYaml'
@@ -36,6 +37,8 @@ import {
 const NODE_WARN_THRESHOLD = 2500
 const DEBOUNCE_MS = 420
 const LAST_YAML_PERSIST_MS = 500
+const YAM_EASTER_TRIGGER = 'yam'
+const YAM_EASTER_MS = 5600
 
 const SAMPLES = [
   { id: 'play', label: 'Sample play', yaml: SAMPLE_PLAY },
@@ -63,6 +66,8 @@ export default function App() {
   const [yamlPaneCollapsed, setYamlPaneCollapsed] = useState(false)
   const [focusPaneCollapsed, setFocusPaneCollapsed] = useState(false)
   const [pathFilterPattern, setPathFilterPattern] = useState('')
+  const [yamSproutTick, setYamSproutTick] = useState(0)
+  const yamLetterBufferRef = useRef('')
   const pathFilterCompiled = useMemo(() => {
     const t = pathFilterPattern.trim()
     if (!t) return { re: null as RegExp | null, error: null as string | null }
@@ -117,6 +122,32 @@ export default function App() {
       window.removeEventListener('beforeunload', flush)
     }
   }, [])
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing) return
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      if (typeof e.key !== 'string' || e.key.length !== 1) return
+      const lower = e.key.toLowerCase()
+      if (lower < 'a' || lower > 'z') return
+      const next = (yamLetterBufferRef.current + lower).slice(
+        -YAM_EASTER_TRIGGER.length,
+      )
+      yamLetterBufferRef.current = next
+      if (next === YAM_EASTER_TRIGGER) {
+        yamLetterBufferRef.current = ''
+        setYamSproutTick((n) => n + 1)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [])
+
+  useEffect(() => {
+    if (yamSproutTick === 0) return
+    const id = window.setTimeout(() => setYamSproutTick(0), YAM_EASTER_MS)
+    return () => window.clearTimeout(id)
+  }, [yamSproutTick])
 
   const handleSpotlightPathChange = useCallback((path: PathSegment[]) => {
     setTrail(path)
@@ -418,6 +449,28 @@ export default function App() {
         entries={savedSnapshots}
         onLoad={loadSample}
       />
+
+      {yamSproutTick > 0 ? (
+        <div
+          key={yamSproutTick}
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-9999 flex justify-center pb-1 sm:pb-3"
+          aria-hidden
+        >
+          <div className="easter-yam-sprout flex origin-bottom flex-col items-center">
+            <div className="relative inline-flex items-center justify-center">
+              <img
+                src={candiedYamSpriteUrl}
+                alt=""
+                width={241}
+                height={342}
+                decoding="async"
+                draggable={false}
+                className="easter-yam-sprite relative z-10 mx-auto h-auto max-h-[min(52dvh,20rem)] w-auto max-w-[min(70vw,11.5rem)] select-none object-contain max-sm:max-h-[min(46dvh,17rem)] max-sm:max-w-[min(78vw,10rem)]"
+              />
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   )
 }

@@ -85,3 +85,56 @@ body {
     display: none;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes easter-yam-sprout {
+    0% {
+      transform: translate3d(0, calc(100% + 0.75rem), 0) scale(0.92) rotate(-8deg);
+      opacity: 0;
+    }
+    11% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(2deg);
+      opacity: 1;
+    }
+    82% {
+      transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(0, calc(100% + 1.5rem), 0) scale(0.88) rotate(6deg);
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes easter-yam-sprout-subtle {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+      opacity: 0;
+    }
+    10%,
+    88% {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+    }
+  }
+}
+
+.easter-yam-sprout {
+  animation: easter-yam-sprout 5.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .easter-yam-sprout {
+    animation: easter-yam-sprout-subtle 3.2s ease both;
+  }
+}
+
+/* Pixel-art sprite: crisp upscaling + light lift so the asset stays the hero */
+.easter-yam-sprite {
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  filter: saturate(1.08) brightness(1.04);
+}
