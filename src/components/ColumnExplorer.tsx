@@ -79,8 +79,8 @@ export function ColumnExplorer({
           title="Expand path filter and root breadcrumb"
           aria-expanded={false}
         >
-          <ChevronDown className="size-4 shrink-0 text-zinc-500" aria-hidden />
-          <Filter className="size-3.5 shrink-0 text-zinc-500" aria-hidden />
+          <ChevronDown className="size-4 shrink-0 text-amber-50 dark:text-amber-100" aria-hidden />
+          <Filter className="size-3.5 shrink-0 text-amber-50 dark:text-amber-100" aria-hidden />
           <span className="min-w-0 truncate">Path filter & root</span>
           {filterActive && (
             <span className="shrink-0 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 dark:bg-amber-950/80 dark:text-amber-200">
@@ -104,7 +104,7 @@ export function ColumnExplorer({
                 htmlFor="path-filter-input"
                 className="flex shrink-0 items-center gap-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400"
               >
-                <Filter className="size-3.5" aria-hidden />
+                <Filter className="size-3.5 text-amber-50 dark:text-amber-100" aria-hidden />
                 Path filter
               </label>
               <input
@@ -123,7 +123,7 @@ export function ColumnExplorer({
                   className="rounded-md border border-zinc-300 p-1 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-800"
                   title="Clear filter"
                 >
-                  <X className="size-3.5" aria-hidden />
+                  <X className="size-3.5 text-amber-50 dark:text-amber-100" aria-hidden />
                 </button>
               )}
               <button
@@ -134,7 +134,7 @@ export function ColumnExplorer({
                 aria-label="Collapse path filter and breadcrumb"
                 aria-expanded={true}
               >
-                <ChevronUp className="size-3.5" aria-hidden />
+                <ChevronUp className="size-3.5 text-amber-50 dark:text-amber-100" aria-hidden />
               </button>
             </div>
             {pathFilterError && (
@@ -154,7 +154,7 @@ export function ColumnExplorer({
               <span key={c.path.join('/') || 'root'} className="flex items-center gap-1">
                 {i > 0 && (
                   <ChevronRight
-                    className="size-3.5 shrink-0 text-zinc-400"
+                    className="size-3.5 shrink-0 text-amber-50 dark:text-amber-100"
                     aria-hidden
                   />
                 )}
@@ -170,7 +170,7 @@ export function ColumnExplorer({
                 >
                   {i === 0 ? (
                     <span className="inline-flex items-center gap-1">
-                      <Home className="size-3.5" aria-hidden />
+                      <Home className="size-3.5 text-amber-50 dark:text-amber-100" aria-hidden />
                       root
                     </span>
                   ) : (

@@ -230,7 +230,7 @@ export default function App() {
                 title="Load saved YAML"
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm font-semibold text-zinc-800 shadow-sm hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100 dark:hover:bg-zinc-800"
               >
-                <FolderOpen className="size-4" aria-hidden />
+                <FolderOpen className="size-4 text-amber-50 dark:text-amber-100" aria-hidden />
                 Load
               </button>
             ) : null}
@@ -240,7 +240,7 @@ export default function App() {
               onClick={openSpotlight}
               className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/40"
             >
-              <Compass className="size-4" aria-hidden />
+              <Compass className="size-4 text-amber-50 dark:text-amber-100" aria-hidden />
               Explore
             </button>
           </div>
@@ -265,8 +265,8 @@ export default function App() {
                 title="Expand YAML input"
                 aria-expanded={false}
               >
-                <ChevronRight className="size-4 shrink-0" aria-hidden />
-                <FileCode2 className="size-5 text-amber-600 dark:text-amber-400" aria-hidden />
+                <ChevronRight className="size-4 shrink-0 text-amber-50 dark:text-amber-100" aria-hidden />
+                <FileCode2 className="size-5 text-amber-50 dark:text-amber-100" aria-hidden />
                 <span className="lg:[writing-mode:vertical-rl] lg:rotate-180 lg:text-[11px] lg:font-semibold lg:uppercase lg:tracking-wide lg:text-zinc-500">
                   YAML
                 </span>
@@ -291,7 +291,7 @@ export default function App() {
                       aria-label="Collapse YAML input"
                       aria-expanded={true}
                     >
-                      <ChevronLeft className="size-3.5" aria-hidden />
+                      <ChevronLeft className="size-3.5 text-amber-50 dark:text-amber-100" aria-hidden />
                     </button>
                   }
                 />
@@ -354,7 +354,7 @@ export default function App() {
                       title="Expand Focus panel"
                       aria-expanded={false}
                     >
-                      <ChevronLeft className="size-4 shrink-0 lg:rotate-180" aria-hidden />
+                      <ChevronLeft className="size-4 shrink-0 text-amber-50 dark:text-amber-100 lg:rotate-180" aria-hidden />
                       <span className="lg:[writing-mode:vertical-rl] lg:text-[11px] lg:font-semibold lg:uppercase lg:tracking-wide lg:text-zinc-500">
                         Focus
                       </span>
@@ -374,7 +374,7 @@ export default function App() {
                             aria-label="Collapse Focus panel"
                             aria-expanded={true}
                           >
-                            <ChevronRight className="size-3.5" aria-hidden />
+                            <ChevronRight className="size-3.5 text-amber-50 dark:text-amber-100" aria-hidden />
                           </button>
                         }
                       />

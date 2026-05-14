@@ -413,7 +413,7 @@ export function TourModal({
             onClick={goUp}
             className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 shadow-sm hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
           >
-            <ChevronLeft className="size-4" aria-hidden />
+            <ChevronLeft className="size-4 text-amber-50 dark:text-amber-100" aria-hidden />
             Up one level
           </button>
           <p className="ml-auto max-w-[14rem] text-right text-[10px] leading-snug text-zinc-500 dark:text-zinc-400">

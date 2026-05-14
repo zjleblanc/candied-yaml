@@ -118,7 +118,7 @@ export function YamlInput({
           htmlFor={id}
           className="flex min-w-0 items-center gap-2 text-sm font-semibold text-zinc-800 dark:text-zinc-100"
         >
-          <FileCode2 className="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+          <FileCode2 className="size-4 shrink-0 text-amber-50 dark:text-amber-100" />
           <span className="min-w-0">YAML input</span>
         </label>
         <span className="ml-auto shrink-0 font-mono text-xs text-zinc-500">
@@ -135,7 +135,7 @@ export function YamlInput({
                 title="Save for later"
                 aria-label="Save for later"
               >
-                <Save className="size-3.5" aria-hidden />
+                <Save className="size-3.5 text-amber-50 dark:text-amber-100" aria-hidden />
               </button>
             ) : null}
             {headerTrailing != null ? headerTrailing : null}
@@ -182,7 +182,7 @@ export function YamlInput({
           type="button"
           disabled={disabled}
           onClick={onVisualize}
-          className="rounded-lg bg-amber-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-amber-500 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900 hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-100 dark:hover:bg-amber-900/40"
         >
           Visualize
         </button>
