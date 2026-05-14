@@ -96,12 +96,6 @@ export function ColumnExplorer({
             </button>
           )}
         </div>
-        <p className="mt-1 text-[10px] leading-snug text-zinc-500 dark:text-zinc-400">
-          Matched against the same path strings as the focus panel (e.g.{' '}
-          <span className="font-mono">tasks[0].name</span>). Matching a parent
-          keeps the whole subtree; matching below keeps ancestors on the way
-          down.
-        </p>
         {pathFilterError && (
           <p
             className="mt-1 text-[11px] text-rose-600 dark:text-rose-400"

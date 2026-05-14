@@ -148,10 +148,6 @@ export default function App() {
             <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">
               Candied YAML
             </h1>
-            <p className="max-w-2xl text-sm text-zinc-600 dark:text-zinc-400">
-              Explore YAML interactively for demos. Hints are structural guesses
-              only; nothing leaves your browser.
-            </p>
             </div>
           </div>
           <button
