@@ -30,18 +30,18 @@ export interface YamlInputProps {
 
 const HIGHLIGHT_CLASS: Record<YamlHighlightKind, string> = {
   mapKey: 'text-sky-800 dark:text-sky-300',
-  mapValue: 'text-[#ffe8cc]',
+  mapValue: 'text-orange-300 dark:text-orange-200',
   comment: 'text-emerald-700 dark:text-emerald-400/90',
   directive: 'text-violet-700 dark:text-violet-300',
   anchor: 'text-amber-800 dark:text-amber-400',
   tag: 'text-sky-800 dark:text-sky-400',
   alias: 'text-amber-700 dark:text-amber-300',
-  quoted: 'text-[#fccb8f]',
-  blockHeader: 'text-[#87bb62]',
+  quoted: 'text-orange-400 dark:text-orange-300',
+  blockHeader: 'text-emerald-600 dark:text-emerald-500',
   docBoundary: 'text-violet-600 font-semibold dark:text-violet-300',
   punct: 'text-violet-700 dark:text-violet-300',
-  neutral: 'text-[#d1f1bb]',
-  plain: 'text-[#ffe8cc]',
+  neutral: 'text-emerald-300 dark:text-emerald-200',
+  plain: 'text-orange-300 dark:text-orange-200',
 }
 
 export function YamlInput({

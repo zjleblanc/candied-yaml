@@ -74,6 +74,16 @@ const KIND_ICONS = {
   LucideIcon
 >
 
+const KIND_ICON_CLASS: Record<
+  ReturnType<typeof nodeKind>,
+  NonNullable<LucideProps['className']>
+> = {
+  map: 'text-sky-600 dark:text-sky-400',
+  seq: 'text-amber-600 dark:text-amber-400',
+  scalar: 'text-teal-600 dark:text-teal-400',
+  null: 'text-rose-600 dark:text-rose-400',
+}
+
 export interface NodeRowProps {
   label: string
   value: unknown
@@ -119,7 +129,7 @@ export function NodeRow({
     >
       <div className="flex items-center gap-2">
         <KindIc
-          className="size-4 shrink-0 text-zinc-500 dark:text-zinc-400"
+          className={`size-4 shrink-0 ${KIND_ICON_CLASS[kind]}`}
           aria-hidden
         />
         <span className="truncate font-mono text-[13px] font-medium text-zinc-900 dark:text-zinc-100">
