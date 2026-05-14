@@ -200,8 +200,8 @@ export default function App() {
   const largeDoc = nodeCount > NODE_WARN_THRESHOLD
 
   return (
-    <div className="flex min-h-screen flex-col bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
-      <header className="border-b border-zinc-200 bg-white/90 px-4 py-4 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
+    <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-zinc-100 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100">
+      <header className="shrink-0 border-b border-zinc-200 bg-white/90 px-4 py-4 backdrop-blur dark:border-zinc-800 dark:bg-zinc-950/90">
         <div className="mx-auto flex max-w-7xl flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex items-start gap-3 sm:items-center">
             <img
@@ -243,13 +243,13 @@ export default function App() {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-4 p-4 lg:flex-row lg:gap-0">
+      <main className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-4 overflow-hidden p-4 lg:flex-row lg:gap-0">
         <section
           className={[
             'relative flex min-w-0 flex-col rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40 lg:rounded-r-none lg:border-r-0',
             yamlPaneCollapsed
               ? 'min-h-0 shrink-0 p-1 lg:w-12 lg:min-h-[min(100%,28rem)] lg:self-stretch lg:p-1'
-              : 'min-h-[320px] flex-1 p-4',
+              : 'min-h-0 flex-1 flex-col overflow-hidden p-4',
           ].join(' ')}
         >
           {yamlPaneCollapsed ? (
@@ -270,26 +270,28 @@ export default function App() {
             </div>
           ) : (
             <>
-              <YamlInput
-                value={yamlText}
-                onChange={setYamlText}
-                onVisualize={() => runParse(yamlText)}
-                onLoadSample={loadSample}
-                samples={SAMPLES}
-                onSaveForLater={() => setSaveModalOpen(true)}
-                headerTrailing={
-                  <button
-                    type="button"
-                    onClick={() => setYamlPaneCollapsed(true)}
-                    className={paneCollapseIconButtonClass}
-                    title="Collapse YAML input"
-                    aria-label="Collapse YAML input"
-                    aria-expanded={true}
-                  >
-                    <ChevronLeft className="size-3.5" aria-hidden />
-                  </button>
-                }
-              />
+              <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                <YamlInput
+                  value={yamlText}
+                  onChange={setYamlText}
+                  onVisualize={() => runParse(yamlText)}
+                  onLoadSample={loadSample}
+                  samples={SAMPLES}
+                  onSaveForLater={() => setSaveModalOpen(true)}
+                  headerTrailing={
+                    <button
+                      type="button"
+                      onClick={() => setYamlPaneCollapsed(true)}
+                      className={paneCollapseIconButtonClass}
+                      title="Collapse YAML input"
+                      aria-label="Collapse YAML input"
+                      aria-expanded={true}
+                    >
+                      <ChevronLeft className="size-3.5" aria-hidden />
+                    </button>
+                  }
+                />
+              </div>
               {parseError && (
                 <div
                   className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-900 dark:border-rose-900/50 dark:bg-rose-950/40 dark:text-rose-100"
@@ -308,7 +310,7 @@ export default function App() {
           )}
         </section>
 
-        <section className="relative flex min-h-[420px] min-w-0 flex-[1.4] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40 lg:rounded-l-none">
+        <section className="relative flex min-h-0 min-w-0 flex-[1.4] flex-col overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-zinc-900/40 lg:rounded-l-none">
           {parsed === null ? (
             <div className="flex flex-1 items-center justify-center p-6 text-sm text-zinc-500">
               Fix YAML errors or paste valid YAML to explore.
@@ -381,7 +383,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="border-t border-zinc-200 px-4 py-3 text-center text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">
+      <footer className="shrink-0 border-t border-zinc-200 px-4 py-3 text-center text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">
         All processing happens in your browser.
       </footer>
 

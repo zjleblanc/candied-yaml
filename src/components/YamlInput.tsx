@@ -107,19 +107,21 @@ export function YamlInput({
         ) : null}
       </div>
 
-      <textarea
-        ref={textareaRef}
-        id={id}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.value)}
-        onPaste={handlePaste}
-        spellCheck={false}
-        className="min-h-[200px] flex-1 resize-y rounded-lg border border-zinc-300 bg-white p-3 font-mono text-sm leading-relaxed text-zinc-900 shadow-inner outline-none ring-violet-500/0 transition-shadow focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30 disabled:opacity-60 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100"
-        placeholder="Paste YAML or JSON (JSON is converted to YAML)…"
-      />
+      <div className="min-h-0 flex-1 overflow-hidden rounded-lg border border-zinc-300 bg-white shadow-inner transition-[box-shadow,border-color] focus-within:border-violet-500 focus-within:ring-2 focus-within:ring-violet-500/30 dark:border-zinc-600 dark:bg-zinc-950 dark:focus-within:border-violet-500">
+        <textarea
+          ref={textareaRef}
+          id={id}
+          value={value}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value)}
+          onPaste={handlePaste}
+          spellCheck={false}
+          className="box-border h-full min-h-[min(12.5rem,35dvh)] w-full resize-none overflow-y-auto bg-transparent p-3 font-mono text-sm leading-relaxed text-zinc-900 outline-none disabled:opacity-60 dark:text-zinc-100"
+          placeholder="Paste YAML or JSON (JSON is converted to YAML)…"
+        />
+      </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
         <button
           type="button"
           disabled={disabled}
