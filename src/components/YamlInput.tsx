@@ -1,0 +1,122 @@
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+  type ClipboardEvent,
+} from 'react'
+import { FileCode2 } from 'lucide-react'
+import YAML from 'yaml'
+
+export interface YamlInputProps {
+  value: string
+  onChange: (next: string) => void
+  onVisualize: () => void
+  onLoadSample: (yaml: string) => void
+  samples: { id: string; label: string; yaml: string }[]
+  disabled?: boolean
+}
+
+export function YamlInput({
+  value,
+  onChange,
+  onVisualize,
+  onLoadSample,
+  samples,
+  disabled,
+}: YamlInputProps) {
+  const id = useId()
+  const textareaRef = useRef<HTMLTextAreaElement>(null)
+  const selectionRestore = useRef<number | null>(null)
+
+  useLayoutEffect(() => {
+    if (selectionRestore.current === null) return
+    const pos = selectionRestore.current
+    selectionRestore.current = null
+    const el = textareaRef.current
+    if (!el) return
+    el.focus()
+    el.setSelectionRange(pos, pos)
+  }, [value])
+
+  const handlePaste = useCallback(
+    (e: ClipboardEvent<HTMLTextAreaElement>) => {
+      const text = e.clipboardData.getData('text/plain')
+      if (!text) return
+
+      let data: unknown
+      try {
+        data = JSON.parse(text) as unknown
+      } catch {
+        return
+      }
+
+      e.preventDefault()
+      const ta = e.currentTarget
+      const start = ta.selectionStart
+      const end = ta.selectionEnd
+      const yamlDoc = YAML.stringify(data, {
+        indent: 2,
+        lineWidth: 0,
+      })
+      const yamlOut = yamlDoc.endsWith('\n') ? yamlDoc : `${yamlDoc}\n`
+      const next = value.slice(0, start) + yamlOut + value.slice(end)
+      selectionRestore.current = start + yamlOut.length
+      onChange(next)
+    },
+    [value, onChange],
+  )
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <label
+          htmlFor={id}
+          className="flex items-center gap-2 text-sm font-semibold text-zinc-800 dark:text-zinc-100"
+        >
+          <FileCode2 className="size-4 text-violet-600 dark:text-violet-400" />
+          YAML input
+        </label>
+        <span className="ml-auto font-mono text-xs text-zinc-500">
+          {value.length.toLocaleString()} chars
+        </span>
+      </div>
+
+      <textarea
+        ref={textareaRef}
+        id={id}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        onPaste={handlePaste}
+        spellCheck={false}
+        className="min-h-[200px] flex-1 resize-y rounded-lg border border-zinc-300 bg-white p-3 font-mono text-sm leading-relaxed text-zinc-900 shadow-inner outline-none ring-violet-500/0 transition-shadow focus:border-violet-500 focus:ring-2 focus:ring-violet-500/30 disabled:opacity-60 dark:border-zinc-600 dark:bg-zinc-950 dark:text-zinc-100"
+        placeholder="Paste YAML or JSON (JSON is converted to YAML)…"
+      />
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onVisualize}
+          className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-violet-500 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Visualize
+        </button>
+        <div className="flex flex-wrap gap-1.5">
+          {samples.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              disabled={disabled}
+              onClick={() => onLoadSample(s.yaml)}
+              className="rounded-md border border-zinc-300 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
