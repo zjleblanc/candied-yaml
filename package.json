@@ -10,7 +10,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "container:push-quay": "bash scripts/push-quay-container.sh"
   },
   "dependencies": {
     "highlight.js": "^11.11.1",
