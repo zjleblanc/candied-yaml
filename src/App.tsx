@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Sparkles } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
+import { Compass } from 'lucide-react'
 import { appIconUrl } from './installAppIcons'
 import { inferNodeHint, inferRootBanner } from './lib/ansible-ish-hints'
 import { parseYaml } from './lib/parseYaml'
 import type { PathSegment } from './lib/paths'
 import { normalizeTrailToFilter } from './lib/pathFilter'
-import { countNodes, getAt, listChildren } from './lib/treeModel'
+import { countNodes } from './lib/treeModel'
 import { ColumnExplorer } from './components/ColumnExplorer'
 import { NodeDetail } from './components/NodeDetail'
+import { TourModal } from './components/TourModal'
 import { YamlInput } from './components/YamlInput'
 import {
   SAMPLE_INVENTORY,
@@ -17,7 +19,6 @@ import {
 
 const NODE_WARN_THRESHOLD = 2500
 const DEBOUNCE_MS = 420
-const TOUR_MS = 900
 
 const SAMPLES = [
   { id: 'play', label: 'Sample play', yaml: SAMPLE_PLAY },
@@ -25,31 +26,13 @@ const SAMPLES = [
   { id: 'nested', label: 'Nested API', yaml: SAMPLE_NESTED },
 ]
 
-function buildTourSteps(root: unknown, maxSteps = 16): PathSegment[][] {
-  const steps: PathSegment[][] = []
-  const queue: PathSegment[][] = [[]]
-  const seen = new Set<string>()
-  while (queue.length > 0 && steps.length < maxSteps) {
-    const p = queue.shift()!
-    const key = JSON.stringify(p)
-    if (seen.has(key)) continue
-    seen.add(key)
-    steps.push(p)
-    const kids = listChildren(getAt(root, p))
-    for (const c of kids.slice(0, 4)) {
-      queue.push([...p, c.segment])
-    }
-  }
-  return steps
-}
-
 export default function App() {
   const [yamlText, setYamlText] = useState(SAMPLE_PLAY)
   const [parsed, setParsed] = useState<unknown | null>(null)
   const [parseError, setParseError] = useState<string | null>(null)
   const [trail, setTrail] = useState<PathSegment[]>([])
   const [nodeCount, setNodeCount] = useState(0)
-  const [touring, setTouring] = useState(false)
+  const [tourOpen, setTourOpen] = useState(false)
   const [pathFilterPattern, setPathFilterPattern] = useState('')
   const pathFilterCompiled = useMemo(() => {
     const t = pathFilterPattern.trim()
@@ -77,9 +60,18 @@ export default function App() {
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
     undefined,
   )
-  const tourIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
+
+  const handleSpotlightPathChange = useCallback((path: PathSegment[]) => {
+    setTrail(path)
+  }, [])
+
+  const openSpotlight = useCallback(() => {
+    setTrail([])
+    setTourOpen(true)
+  }, [])
 
   const applyParsed = useCallback((value: unknown) => {
+    setTourOpen(false)
     setParsed(value)
     setParseError(null)
     setTrail([])
@@ -127,38 +119,6 @@ export default function App() {
     }
   }, [yamlText, runParse])
 
-  useEffect(() => {
-    if (!touring || parsed === null) {
-      if (tourIntervalRef.current != null) {
-        clearInterval(tourIntervalRef.current)
-        tourIntervalRef.current = null
-      }
-      return
-    }
-
-    const steps = buildTourSteps(parsed)
-    const bootId = window.setTimeout(() => {
-      if (steps.length === 0) {
-        setTouring(false)
-        return
-      }
-      let idx = 0
-      setTrail(steps[idx] ?? [])
-      tourIntervalRef.current = window.setInterval(() => {
-        idx = (idx + 1) % steps.length
-        setTrail(steps[idx] ?? [])
-      }, TOUR_MS)
-    }, 0)
-
-    return () => {
-      clearTimeout(bootId)
-      if (tourIntervalRef.current != null) {
-        clearInterval(tourIntervalRef.current)
-        tourIntervalRef.current = null
-      }
-    }
-  }, [touring, parsed])
-
   const loadSample = useCallback(
     (yaml: string) => {
       setYamlText(yaml)
@@ -197,13 +157,11 @@ export default function App() {
           <button
             type="button"
             disabled={parsed === null}
-            onClick={() => {
-              setTouring((v) => !v)
-            }}
+            onClick={openSpotlight}
             className="mt-2 inline-flex items-center justify-center gap-2 self-start rounded-lg border border-violet-300 bg-violet-50 px-3 py-2 text-sm font-semibold text-violet-900 hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-violet-800 dark:bg-violet-950/50 dark:text-violet-100 dark:hover:bg-violet-900/40 sm:mt-0"
           >
-            <Sparkles className="size-4" aria-hidden />
-            {touring ? 'Stop tour' : 'Tour'}
+            <Compass className="size-4" aria-hidden />
+            Explore
           </button>
         </div>
       </header>
@@ -269,6 +227,19 @@ export default function App() {
       <footer className="border-t border-zinc-200 px-4 py-3 text-center text-xs text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">
         All processing happens in your browser.
       </footer>
+
+      <AnimatePresence>
+        {tourOpen && parsed !== null && (
+          <TourModal
+            key="spotlight"
+            open
+            onClose={() => setTourOpen(false)}
+            root={parsed}
+            spotlightPath={trail}
+            onSpotlightPathChange={handleSpotlightPathChange}
+          />
+        )}
+      </AnimatePresence>
     </div>
   )
 }
