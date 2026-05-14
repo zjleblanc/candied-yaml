@@ -7,6 +7,7 @@ import {
   FileCode2,
   FolderOpen,
 } from 'lucide-react'
+import candiedYamlTextUrl from './assets/candied_yaml_text.png'
 import { appIconUrl } from './installAppIcons'
 import { inferNodeHint, inferRootBanner } from './lib/ansible-ish-hints'
 import { parseYaml } from './lib/parseYaml'
@@ -212,10 +213,13 @@ export default function App() {
               className="size-12 shrink-0 rounded-xl shadow-md ring-1 ring-zinc-200/90 dark:ring-zinc-600/80"
               decoding="async"
             />
-            <div>
-            <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">
-              Candied YAML
-            </h1>
+            <div className="min-w-0">
+              <img
+                src={candiedYamlTextUrl}
+                alt="Candied YAML"
+                className="h-12 w-auto max-w-[calc(100vw-5.5rem)] object-contain object-left sm:max-w-none"
+                decoding="async"
+              />
             </div>
           </div>
           <div className="mt-2 flex flex-wrap items-center gap-2 self-start sm:mt-0 sm:self-end">
